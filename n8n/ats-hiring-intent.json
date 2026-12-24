@@ -1,0 +1,74 @@
+{
+  "name": "Daily ATS Hiring-Intent Monitor (Greenhouse, Lever & Ashby)",
+  "nodes": [
+    {
+      "name": "Daily 08:00 UTC",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Run TivoKit ATS Jobs Scraper (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/tivokit~ats-jobs-scraper/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "jsonBody": {
+          "companies": [
+            "greenhouse:stripe",
+            "greenhouse:figma",
+            "ashby:linear",
+            "lever:palantir"
+          ],
+          "keywords": [
+            "AI",
+            "Security",
+            "RevOps"
+          ],
+          "postedWithinDays": 14,
+          "maxJobsPerCompany": 30
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Daily 08:00 UTC": {
+      "main": [
+        [
+          {
+            "node": "Run TivoKit ATS Jobs Scraper (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
