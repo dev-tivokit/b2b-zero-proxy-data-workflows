@@ -1,0 +1,68 @@
+{
+  "name": "Weekly Sitemap, llms.txt & AI-Readiness Audit",
+  "nodes": [
+    {
+      "name": "Weekly Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Run TivoKit Sitemap & llms.txt Extractor (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/tivokit~sitemap-llms-txt-extractor/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "jsonBody": {
+          "startDomains": [
+            "https://docs.apify.com",
+            "https://www.tivokit.com"
+          ],
+          "maxUrlsPerDomain": 200,
+          "includeSummaryRecord": true,
+          "includeUrlRecords": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Weekly Trigger": {
+      "main": [
+        [
+          {
+            "node": "Run TivoKit Sitemap & llms.txt Extractor (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
